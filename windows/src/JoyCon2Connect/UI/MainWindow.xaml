@@ -1,0 +1,198 @@
+<Window x:Class="JoyCon2Connect.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="JoyCon2 Connect" Width="560" Height="720" MinWidth="460" MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,20,24,24">
+
+            <!-- Header -->
+            <TextBlock Text="JoyCon2 Connect" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Status}" Opacity="0.7" Margin="0,2,0,16" />
+
+            <!-- ViGEmBus missing -->
+            <Border Visibility="{Binding ShowViGEmBanner, Converter={StaticResource Visible}}"
+                    Background="#33FFB020" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock FontWeight="SemiBold" Text="Pilote ViGEmBus requis" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,8"
+                               Text="Il permet aux jeux de voir vos manettes comme une manette Xbox. Installez-le une fois (gratuit, signé), puis cliquez sur Réessayer." />
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Télécharger ViGEmBus" Command="{Binding InstallViGEm}" Margin="0,0,8,0" />
+                        <Button Content="Réessayer" Command="{Binding RetryViGEm}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Windows 10 -->
+            <Border Visibility="{Binding ShowWin10Banner, Converter={StaticResource Visible}}"
+                    Background="#2200A0FF" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                <TextBlock TextWrapping="Wrap"
+                           Text="Windows 10 impose un intervalle Bluetooth de 60 ms (environ 16 mises à jour par seconde). Windows 11 permet à l'app de demander une connexion rapide : la latence y est bien meilleure." />
+            </Border>
+
+            <!-- Empty state -->
+            <Border Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}"
+                    CornerRadius="10" Padding="18" Margin="0,0,0,12" Background="#14808080">
+                <StackPanel>
+                    <TextBlock FontSize="16" FontWeight="SemiBold" Text="Connectez une manette" Margin="0,0,0,10" />
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                        <Run FontWeight="SemiBold" Text="1." />
+                        <Run Text="Maintenez le petit bouton SYNC de la manette jusqu'à ce que ses voyants défilent." />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+                        <Run FontWeight="SemiBold" Text="2." />
+                        <Run Text="C'est tout : l'app la détecte et la connecte. La fois suivante, un simple appui sur un bouton suffit." />
+                    </TextBlock>
+                    <TextBlock TextWrapping="Wrap" Opacity="0.75">
+                        <Run Text="⚠ N'ajoutez pas la manette dans Paramètres › Bluetooth : Windows la bloquerait." />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- Players -->
+            <ItemsControl ItemsSource="{Binding Players}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border CornerRadius="10" Padding="14" Margin="0,0,0,10" Background="#14808080" BorderBrush="#26808080" BorderThickness="1">
+                            <StackPanel>
+                                <DockPanel>
+                                    <ItemsControl ItemsSource="{Binding Leds}" DockPanel.Dock="Left" Margin="0,2,10,0" VerticalAlignment="Center">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Width="5" Height="7" CornerRadius="2" Margin="0,1">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="#40808080" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding}" Value="True">
+                                                                    <Setter Property="Background" Value="#3CC864" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Identifier" Command="{Binding Identify}" Margin="0,0,6,0" ToolTip="Fait vibrer et clignoter la manette" />
+                                        <Button Content="Séparer" Command="{Binding Split}" Margin="0,0,6,0"
+                                                Visibility="{Binding CanSplit, Converter={StaticResource Visible}}" />
+                                        <Button Content="Associer" Command="{Binding Merge}"
+                                                Visibility="{Binding CanMerge, Converter={StaticResource Visible}}"
+                                                ToolTip="Réunit deux Joy-Con seuls en une manette" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" />
+                                        <TextBlock Text="{Binding LayoutName}" Opacity="0.7" FontSize="12" />
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <ItemsControl ItemsSource="{Binding Members}" Margin="0,10,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Margin="0,0,0,6">
+                                                <Border DockPanel.Dock="Left" Width="10" Height="24" CornerRadius="3" Background="{Binding Accent}" Margin="0,0,10,0" />
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Battery}" VerticalAlignment="Center" Margin="0,0,10,0" Opacity="0.8" />
+                                                    <ToggleButton Content="Souris" IsChecked="{Binding MouseMode, Mode=OneWay}" Command="{Binding ToggleMouse}"
+                                                                  Margin="0,0,6,0" ToolTip="Utiliser le capteur optique du Joy-Con 2 comme souris"
+                                                                  Visibility="{Binding IsJoyCon, Converter={StaticResource Visible}}" />
+                                                    <Button Content="✕" Command="{Binding Disconnect}" ToolTip="Déconnecter" />
+                                                </StackPanel>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                    <TextBlock Text="{Binding Detail}" FontSize="11" Opacity="0.6" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Live input -->
+                                <DockPanel Height="32" Margin="0,6,0,0">
+                                    <Grid DockPanel.Dock="Left" Width="32" Height="32">
+                                        <Ellipse Stroke="#80808080" StrokeThickness="1" />
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}">
+                                            <Ellipse.RenderTransform>
+                                                <TranslateTransform X="{Binding LeftX}" Y="{Binding LeftY}" />
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                    </Grid>
+                                    <Grid DockPanel.Dock="Left" Width="5" Height="30" Margin="8,0">
+                                        <Border CornerRadius="2" Background="#30808080" />
+                                        <Border CornerRadius="2" Background="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}"
+                                                VerticalAlignment="Bottom" Height="{Binding LeftTrigger}" />
+                                    </Grid>
+                                    <Grid DockPanel.Dock="Right" Width="32" Height="32">
+                                        <Ellipse Stroke="#80808080" StrokeThickness="1" />
+                                        <Ellipse Width="7" Height="7" Fill="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}">
+                                            <Ellipse.RenderTransform>
+                                                <TranslateTransform X="{Binding RightX}" Y="{Binding RightY}" />
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                    </Grid>
+                                    <Grid DockPanel.Dock="Right" Width="5" Height="30" Margin="8,0">
+                                        <Border CornerRadius="2" Background="#30808080" />
+                                        <Border CornerRadius="2" Background="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}"
+                                                VerticalAlignment="Bottom" Height="{Binding RightTrigger}" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Pressed}" FontFamily="Consolas" Opacity="0.7"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Visibility="{Binding IsEmpty, Converter={StaticResource Hidden}}" Opacity="0.6" FontSize="12" Margin="0,0,0,12"
+                       Text="Pour ajouter une manette, maintenez son bouton SYNC." />
+
+            <!-- Outputs -->
+            <Grid Margin="0,4,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Manette virtuelle" Opacity="0.7" Margin="0,0,16,4" />
+                <TextBlock Grid.Column="1" Text="{Binding PadStatus}" />
+                <TextBlock Grid.Row="1" Text="Serveur DSU (mouvement)" Opacity="0.7" Margin="0,0,16,0" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DsuStatus}" />
+            </Grid>
+
+            <!-- Settings -->
+            <Expander Header="Réglages" Margin="0,0,0,8">
+                <StackPanel Margin="4,8,4,4">
+                    <CheckBox Content="Lancer au démarrage de Windows" IsChecked="{Binding LaunchAtLogin}" Margin="0,0,0,6" />
+                    <CheckBox Content="Associer automatiquement un Joy-Con gauche et un droit" IsChecked="{Binding AutoPairJoyCons}" Margin="0,0,0,6" />
+                    <CheckBox IsChecked="{Binding RememberControllers}" Margin="0,0,0,6">
+                        <TextBlock TextWrapping="Wrap" Text="Mémoriser les manettes (reconnexion par simple bouton). La manette oubliera alors la Switch 2 : refaites SYNC sur la console pour l'y réassocier." />
+                    </CheckBox>
+                    <CheckBox Content="Manette virtuelle Xbox (jeux, Steam)" IsChecked="{Binding VirtualGamepad}" Margin="0,0,0,6" />
+                    <CheckBox Content="Serveur DSU 127.0.0.1:26760 (Dolphin, Cemu, Ryujinx…)" IsChecked="{Binding DsuServer}" Margin="0,0,0,6" />
+                    <CheckBox IsChecked="{Binding NintendoLayout}" Margin="0,0,0,12">
+                        <TextBlock TextWrapping="Wrap" Text="Disposition Nintendo (A envoie A). Par défaut, le bouton du bas (B) envoie A, comme sur Steam." />
+                    </CheckBox>
+                    <TextBlock Text="Zone morte des sticks" />
+                    <Slider Minimum="0" Maximum="0.3" Value="{Binding DeadZone}" Margin="0,2,0,10" />
+                    <TextBlock Text="Intensité des vibrations" />
+                    <Slider Minimum="0" Maximum="1" Value="{Binding RumbleStrength}" Margin="0,2,0,10" />
+                    <TextBlock Text="Vitesse du mode souris" />
+                    <Slider Minimum="0.1" Maximum="1.5" Value="{Binding MouseSensitivity}" Margin="0,2,0,4" />
+                    <TextBlock TextWrapping="Wrap" Opacity="0.6" FontSize="12"
+                               Text="Mode souris : posez le Joy-Con 2 sur sa tranche. R/L = clic, ZR/ZL = clic droit, stick = défilement." />
+                </StackPanel>
+            </Expander>
+
+            <Expander Header="Journal">
+                <ListBox ItemsSource="{Binding Log}" Height="180" FontFamily="Consolas" FontSize="11" Margin="0,8,0,0" />
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

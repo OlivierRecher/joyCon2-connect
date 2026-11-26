@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/JoyCon2.Core/JoyCon2.Core.csproj" />
+    <Project Path="src/JoyCon2Connect/JoyCon2Connect.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/JoyCon2.Core.Tests/JoyCon2.Core.Tests.csproj" />
+  </Folder>
+</Solution>
