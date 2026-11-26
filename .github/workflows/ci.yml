@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  vectors:
+    name: Test vectors up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/gen_test_vectors.py
+      - name: Vectors must match the committed files
+        run: git diff --exit-code protocol/test-vectors
+
+  macos:
+    name: macOS (Swift)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (JoyCon2Kit)
+        working-directory: macos
+        run: swift test
+      - name: Build app (ad-hoc signed)
+        working-directory: macos
+        run: |
+          brew install xcodegen
+          ./scripts/build-app.sh
+          ditto -c -k --keepParent "build/JoyCon2 Connect.app" "build/JoyCon2Connect-macOS.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JoyCon2Connect-macOS
+          path: macos/build/JoyCon2Connect-macOS.zip
+
+  windows:
+    name: Windows (C#)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Unit tests (JoyCon2.Core)
+        working-directory: windows
+        run: dotnet test tests/JoyCon2.Core.Tests -c Release
+      - name: Publish single-file exe
+        working-directory: windows
+        run: >
+          dotnet publish src/JoyCon2Connect -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true -p:DebugType=none -o publish/win-x64
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path windows/publish/win-x64/JoyCon2Connect.exe -DestinationPath windows/publish/JoyCon2Connect-Windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JoyCon2Connect-Windows
+          path: windows/publish/JoyCon2Connect-Windows-x64.zip
+
+  release:
+    name: GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [vectors, macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
