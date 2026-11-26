@@ -1,0 +1,99 @@
+[
+  {
+    "data": "4523010088000202000034c876b88b3efaff0c003d0997000088ff2d002c01650e342eff00000000000115cd5b07fe000a0000f02c01dfffdc0507001fdc00",
+    "expect": {
+      "accel": [
+        10,
+        -4096,
+        300
+      ],
+      "battery_current": -210,
+      "battery_mv": 3685,
+      "buttons": 33685640,
+      "charge_state": 52,
+      "counter": 74565,
+      "gyro": [
+        -33,
+        1500,
+        7
+      ],
+      "left_stick": [
+        2100,
+        1900
+      ],
+      "mag": [
+        -120,
+        45,
+        300
+      ],
+      "motion_timestamp": 123456789,
+      "mouse": [
+        65530,
+        12,
+        2365,
+        151
+      ],
+      "right_stick": [
+        3000,
+        1000
+      ],
+      "temperature_raw": 254,
+      "triggers": [
+        31,
+        220
+      ]
+    },
+    "name": "pro_full"
+  },
+  {
+    "data": "07000000000000000000000880000880000000000000000000000000000000420e200000000000000001000000000000000000000000000000000000",
+    "expect": {
+      "accel": [
+        0,
+        0,
+        0
+      ],
+      "battery_current": 0,
+      "battery_mv": 3650,
+      "buttons": 0,
+      "charge_state": 32,
+      "counter": 7,
+      "gyro": [
+        0,
+        0,
+        0
+      ],
+      "left_stick": [
+        2048,
+        2048
+      ],
+      "mag": [
+        0,
+        0,
+        0
+      ],
+      "motion_timestamp": 0,
+      "mouse": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "right_stick": [
+        2048,
+        2048
+      ],
+      "temperature_raw": 0,
+      "triggers": [
+        0,
+        0
+      ]
+    },
+    "name": "short_no_triggers"
+  },
+  {
+    "data": "07000000000000000000000880000880000000000000000000000000000000420e200000000000000001000000000000",
+    "expect": null,
+    "name": "too_short"
+  }
+]

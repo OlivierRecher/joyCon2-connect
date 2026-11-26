@@ -1,0 +1,60 @@
+{
+  "input": [
+    {
+      "bytes": "00800080008000800000000000000000",
+      "state": {
+        "buttons": 0,
+        "lt": 0.0,
+        "lx": 0.0,
+        "ly": 0.0,
+        "name": "neutral",
+        "rt": 0.0,
+        "rx": 0.0,
+        "ry": 0.0
+      }
+    },
+    {
+      "bytes": "ffff01000100ffffff03000202db7c01",
+      "state": {
+        "buttons": 53247,
+        "lt": 1.0,
+        "lx": 1.0,
+        "ly": 1.0,
+        "name": "everything",
+        "rt": 0.5,
+        "rx": -1.0,
+        "ry": -1.0
+      }
+    },
+    {
+      "bytes": "00600120cd8c66a6cd00000006000000",
+      "state": {
+        "buttons": 12288,
+        "lt": 0.2,
+        "lx": -0.25,
+        "ly": 0.75,
+        "name": "dpad_down_left",
+        "rt": 0.0,
+        "rx": 0.1,
+        "ry": -0.3
+      }
+    }
+  ],
+  "rumble": [
+    {
+      "report": "0f00006432ff00eb",
+      "strong": 1.0,
+      "weak": 0.5
+    },
+    {
+      "report": "0f00000000ff00eb",
+      "strong": 0.0,
+      "weak": 0.0
+    },
+    {
+      "report": "0300001900ff0000",
+      "strong": 0.25,
+      "weak": 0.0
+    }
+  ]
+}

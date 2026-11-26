@@ -1,0 +1,39 @@
+[
+  {
+    "bytes": "09910107000800000100000000000000",
+    "name": "player_leds_p1"
+  },
+  {
+    "bytes": "09910107000800000f00000000000000",
+    "name": "player_leds_p4"
+  },
+  {
+    "bytes": "0c9101020004000037000000",
+    "name": "feature_mask_joycon"
+  },
+  {
+    "bytes": "0c9101040004000037000000",
+    "name": "feature_enable_joycon"
+  },
+  {
+    "bytes": "0c910102000400002f000000",
+    "name": "feature_mask_pro"
+  },
+  {
+    "bytes": "0a9101020004000003000000",
+    "name": "vibration_sample_connect"
+  },
+  {
+    "bytes": "0291010400080000407e000000300100",
+    "name": "memory_read_info"
+  },
+  {
+    "bytes": "0291010400080000097e0000a8300100",
+    "name": "memory_read_stick1"
+  },
+  {
+    "bytes": "15910101000e00000002665544332211665544332211",
+    "host": "11:22:33:44:55:66",
+    "name": "pair_set_address"
+  }
+]

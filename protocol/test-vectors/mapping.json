@@ -1,0 +1,157 @@
+{
+  "calibration": {
+    "above": [
+      1000,
+      1000
+    ],
+    "below": [
+      1000,
+      1000
+    ],
+    "center": [
+      2048,
+      2048
+    ]
+  },
+  "cases": [
+    {
+      "expect": {
+        "buttons": 248671,
+        "left_stick": [
+          0.5,
+          0.0
+        ],
+        "right_stick": [
+          0.0,
+          -0.5
+        ],
+        "triggers": [
+          0.0,
+          1.0
+        ]
+      },
+      "mode": "pro",
+      "name": "pro_positional",
+      "reports": {
+        "main": {
+          "buttons": 38173071,
+          "left_stick": [
+            2548,
+            2048
+          ],
+          "right_stick": [
+            2048,
+            1548
+          ]
+        }
+      }
+    },
+    {
+      "expect": {
+        "buttons": 104418,
+        "left_stick": [
+          0.0,
+          1.0
+        ],
+        "right_stick": [
+          -1.0,
+          0.0
+        ],
+        "triggers": [
+          1.0,
+          0.0
+        ]
+      },
+      "mode": "dual",
+      "name": "dual_joycons",
+      "reports": {
+        "left": {
+          "buttons": 10561792,
+          "left_stick": [
+            2048,
+            3048
+          ],
+          "right_stick": [
+            0,
+            0
+          ]
+        },
+        "right": {
+          "buttons": 22104,
+          "left_stick": [
+            0,
+            0
+          ],
+          "right_stick": [
+            1048,
+            2048
+          ]
+        }
+      }
+    },
+    {
+      "expect": {
+        "buttons": 693,
+        "left_stick": [
+          -1.0,
+          0.0
+        ],
+        "right_stick": [
+          0.0,
+          0.0
+        ],
+        "triggers": [
+          0.0,
+          0.0
+        ]
+      },
+      "mode": "single_left",
+      "name": "single_left_sideways",
+      "reports": {
+        "left": {
+          "buttons": 3803392,
+          "left_stick": [
+            2048,
+            3048
+          ],
+          "right_stick": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "expect": {
+        "buttons": 915,
+        "left_stick": [
+          0.0,
+          -1.0
+        ],
+        "right_stick": [
+          0.0,
+          0.0
+        ],
+        "triggers": [
+          0.0,
+          0.0
+        ]
+      },
+      "mode": "single_right",
+      "name": "single_right_sideways",
+      "reports": {
+        "right": {
+          "buttons": 5674,
+          "left_stick": [
+            0,
+            0
+          ],
+          "right_stick": [
+            3048,
+            2048
+          ]
+        }
+      }
+    }
+  ]
+}

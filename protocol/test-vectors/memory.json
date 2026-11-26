@@ -1,0 +1,80 @@
+{
+  "device_info": {
+    "address": 77824,
+    "body_color": "323232",
+    "button_color": "aaaaaa",
+    "grip_color": "323232",
+    "highlight_color": "ff8c5f",
+    "product_id": 8294,
+    "response": "020101041078000040000000003001000100484357313130303134373633393800007e056620010802323232aaaaaaff8c5f323232ffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "serial": "HCW11001476398",
+    "vendor_id": 1406
+  },
+  "factory_block": {
+    "address": 77952,
+    "calibration": {
+      "above": [
+        1187,
+        1179
+      ],
+      "below": [
+        1179,
+        1209
+      ],
+      "center": [
+        2068,
+        2089
+      ]
+    },
+    "response": "0201010410780000400000008030010002accaaa533555933009933009d2200dd2200dccacd9ccacd9d4422dd4422d8ff4488ff4480fffff149882a3b4499b944bffffffffffffffffffffffffffffff",
+    "samples": [
+      {
+        "normalized": [
+          0.0,
+          0.0
+        ],
+        "raw": [
+          2068,
+          2089
+        ]
+      },
+      {
+        "normalized": [
+          1.0,
+          -1.0
+        ],
+        "raw": [
+          3255,
+          880
+        ]
+      },
+      {
+        "normalized": [
+          -0.49957591178965227,
+          0.49957591178965227
+        ],
+        "raw": [
+          1479,
+          2678
+        ]
+      },
+      {
+        "normalized": [
+          1.0,
+          -1.0
+        ],
+        "raw": [
+          4095,
+          0
+        ]
+      }
+    ],
+    "stick1": "149882a3b4499b944b",
+    "stick1_offset": 40
+  },
+  "user_calibration_unset": {
+    "address": 2080832,
+    "is_blank": true,
+    "response": "02010104107800004000000040c01f00ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  }
+}

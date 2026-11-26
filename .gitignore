@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+macos/.build/
+macos/build/
+macos/DerivedData/
+macos/*.xcodeproj/
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+
+# Windows / .NET
+windows/**/bin/
+windows/**/obj/
+windows/**/publish/
+*.user
+.vs/
+
+# Python
+__pycache__/
+*.pyc
