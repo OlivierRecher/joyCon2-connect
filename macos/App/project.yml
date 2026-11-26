@@ -1,0 +1,45 @@
+name: JoyCon2Connect
+options:
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+packages:
+  JoyCon2Kit:
+    path: ..
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  JoyCon2Connect:
+    type: application
+    platform: macOS
+    sources:
+      - path: JoyCon2Connect
+        excludes: ["Resources/*.entitlements"]
+    dependencies:
+      - package: JoyCon2Kit
+    info:
+      path: JoyCon2Connect/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: JoyCon2 Connect
+        CFBundleName: JoyCon2 Connect
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSUIElement: true
+        LSMinimumSystemVersion: "15.0"
+        NSBluetoothAlwaysUsageDescription: "JoyCon2 Connect se connecte en Bluetooth à vos Joy-Con 2 et manettes Switch 2."
+        NSHumanReadableCopyright: "JoyCon2 Connect — projet indépendant, non affilié à Nintendo."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.olivierrecher.joycon2connect
+        PRODUCT_NAME: JoyCon2 Connect
+        SWIFT_VERSION: "5.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: JoyCon2Connect/Resources/JoyCon2Connect.entitlements
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        COMBINE_HIDPI_IMAGES: YES
+        DEAD_CODE_STRIPPING: YES
