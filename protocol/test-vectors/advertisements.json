@@ -9,7 +9,7 @@
     "wake": false
   },
   {
-    "data": "0100037e056920000100005f1185ebf1480f00000000000000",
+    "data": "0100037e0569200001005f1185ebf1480f00000000000000",
     "host": "48:F1:EB:85:11:5F",
     "name": "pro_reconnect",
     "pairing": false,
@@ -18,7 +18,7 @@
     "wake": false
   },
   {
-    "data": "0100037e056920000100815f1185ebf1480f00000000000000",
+    "data": "0100037e0569200001815f1185ebf1480f00000000000000",
     "host": "48:F1:EB:85:11:5F",
     "name": "pro_wake_console",
     "pairing": false,
@@ -36,7 +36,7 @@
     "wake": false
   },
   {
-    "data": "0100037e0566200001000009a79a55e2980f00000000000000",
+    "data": "0100037e05662000010009a79a55e2980f00000000000000",
     "host": "98:E2:55:9A:A7:09",
     "name": "joycon_r_reconnect",
     "pairing": false,

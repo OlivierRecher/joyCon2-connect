@@ -86,10 +86,10 @@ def adv_vectors():
     # From ndeadly/switch2_controller_research bluetooth_interface.md (Pro 2),
     # with the company id (53 05) removed, plus Joy-Con variants.
     std = bytes.fromhex("0100037e05692000010000000000000000000f00000000000000")
-    rec = bytes.fromhex("0100037e05692000010000" + "5f1185ebf148" + "0f00000000000000")
-    wake = bytes.fromhex("0100037e05692000010081" + "5f1185ebf148" + "0f00000000000000")
+    rec = bytes.fromhex("0100037e056920000100" + "5f1185ebf148" + "0f00000000000000")
+    wake = bytes.fromhex("0100037e056920000181" + "5f1185ebf148" + "0f00000000000000")
     jcl = bytes.fromhex("0100037e05672000010000000000000000000f00000000000000")
-    jcr_rec = bytes.fromhex("0100037e05662000010000" + "09a79a55e298" + "0f00000000000000")
+    jcr_rec = bytes.fromhex("0100037e056620000100" + "09a79a55e298" + "0f00000000000000")
     junk = bytes.fromhex("0100037e05ff7f00010000000000000000000f")
     return [
         {"name": "pro_pairing", "data": hx(std), "valid": True, "product_id": 0x2069, "pairing": True, "wake": False, "host": None},
