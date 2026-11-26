@@ -3,7 +3,7 @@
 macos/.build/
 macos/build/
 macos/DerivedData/
-macos/*.xcodeproj/
+macos/App/*.xcodeproj/
 xcuserdata/
 *.xcuserstate
 .swiftpm/
