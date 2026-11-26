@@ -319,10 +319,24 @@ final class ControllerHub: @unchecked Sendable {
         players.first { $0.index == index }?.members.forEach { $0.link?.identify() }
     }
 
+    /// Explicit disconnection: the controller leaves its player at once (no return window).
     func disconnect(member id: UUID) {
-        guard let (_, member) = players.lazy.compactMap({ p in p.members.first { $0.id == id }.map { (p, $0) } }).first,
-              let link = member.link else { return }
-        bluetooth.disconnect(link)
+        guard let player = players.first(where: { $0.members.contains { $0.id == id } }),
+              let member = player.members.first(where: { $0.id == id }) else { return }
+        player.members.removeAll { $0 === member }
+        if member.mouseMode { mouse.releaseAll() }
+        if let link = member.link {
+            membersByLink[link.identifier] = nil
+            bluetooth.disconnect(link)
+        }
+        if player.members.isEmpty {
+            player.pad = nil
+            if player.index < DSU.slotCount { dsu.clear(slot: UInt8(player.index)) }
+            players.removeAll { $0 === player }
+        } else {
+            pushState(player)
+        }
+        schedulePublish()
     }
 
     /// Splits a Joy-Con pair into two sideways controllers.

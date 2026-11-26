@@ -23,10 +23,15 @@ final class BluetoothManager: NSObject, CBCentralManagerDelegate, @unchecked Sen
     var log: ((String) -> Void)?
 
     /// Host Bluetooth address, least significant byte first, for application-level bonding.
-    let hostAddressLE: [UInt8]? = {
-        guard let s = IOBluetoothHostController.default()?.addressAsString() else { return nil }
-        return Switch2Command.hostAddressLE(s)
-    }()
+    /// Read on demand: on first launch it is unavailable until the Bluetooth permission is granted.
+    var hostAddressLE: [UInt8]? {
+        if let cachedHostAddress { return cachedHostAddress }
+        guard let s = IOBluetoothHostController.default()?.addressAsString(),
+              let address = Switch2Command.hostAddressLE(s) else { return nil }
+        cachedHostAddress = address
+        return address
+    }
+    private var cachedHostAddress: [UInt8]?
 
     var hostAddressBE: [UInt8]? { hostAddressLE.map { Array($0.reversed()) } }
 
