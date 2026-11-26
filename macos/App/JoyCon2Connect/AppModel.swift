@@ -42,6 +42,7 @@ final class AppModel: ObservableObject {
         }
         let addLog: (String) -> Void = { [weak self] line in
             let stamp = Date().formatted(date: .omitted, time: .standard)
+            FileLog.shared.write("\(stamp)  \(line)")
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.log.append("\(stamp)  \(line)")
@@ -89,5 +90,28 @@ final class AppModel: ObservableObject {
         } catch {
             log.append("Ouverture à la connexion : \(error.localizedDescription)")
         }
+    }
+}
+
+/// Plain-text log at ~/Library/Logs/JoyCon2Connect.log (unified logging redacts dynamic strings).
+final class FileLog: @unchecked Sendable {
+    static let shared = FileLog()
+    let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/JoyCon2Connect.log")
+    private let queue = DispatchQueue(label: "joycon2connect.filelog", qos: .utility)
+    private var handle: FileHandle?
+
+    private init() {
+        queue.async { [self] in
+            // Start each session fresh, keeping the previous one for comparison.
+            let previous = url.deletingPathExtension().appendingPathExtension("previous.log")
+            try? FileManager.default.removeItem(at: previous)
+            try? FileManager.default.moveItem(at: url, to: previous)
+            FileManager.default.createFile(atPath: url.path, contents: nil)
+            handle = try? FileHandle(forWritingTo: url)
+        }
+    }
+
+    func write(_ line: String) {
+        queue.async { [self] in try? handle?.write(contentsOf: Data((line + "\n").utf8)) }
     }
 }

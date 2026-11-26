@@ -151,8 +151,18 @@ final class ControllerHub: @unchecked Sendable {
         membersByLink[link.identifier] = (player, member)
         ensurePad(player)
         refreshLEDs(player)
-        log?("\(link.model.displayName) prête — joueur \(player.index + 1) (\(Int(link.reportRate)) Hz)")
+        log?("\(link.model.displayName) prête — joueur \(player.index + 1)")
+        logRate(of: link, after: 3)
         schedulePublish()
+    }
+
+    /// Logs the measured report rate every few seconds while the controller stays connected.
+    private func logRate(of link: ControllerLink, after delay: TimeInterval) {
+        queue.asyncAfter(deadline: .now() + delay) { [weak self, weak link] in
+            guard let self, let link, link.isReady, self.membersByLink[link.identifier] != nil else { return }
+            self.log?("\(link.model.displayName) : \(Int(link.reportRate.rounded())) rapports/s")
+            self.logRate(of: link, after: 60)
+        }
     }
 
     private func joyConPartner(for model: ControllerModel) -> Player? {

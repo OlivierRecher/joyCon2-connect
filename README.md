@@ -85,9 +85,11 @@ L'option « Disposition Nintendo » fait envoyer A au bouton A.
 | Mac : les jeux ne voient rien | Version non signée → voir l'encadré « manette virtuelle sur Mac » ; DSU reste disponible |
 | Windows : « ViGEmBus manquant » | Installez ViGEmBus puis cliquez sur **Réessayer** |
 | Latence sous Windows 10 | Limite du système (60 ms) ; passez à Windows 11 |
+| Débit sur Mac (~33/s) | macOS impose ici un intervalle Bluetooth de 30 ms ; l'app ne peut pas le réduire (voir docs/REVERSE-ENGINEERING.md) |
 | Stick décentré | Ne touchez pas le stick à la connexion ; sans calibration d'usine lisible, le centre est appris pendant la première demi-seconde immobile |
 
-Le **Journal** (réglages) détaille chaque étape de connexion.
+Le **Journal** (réglages) détaille chaque étape de connexion ; sur Mac il est aussi écrit dans
+`~/Library/Logs/JoyCon2Connect.log`.
 
 ## Compiler
 

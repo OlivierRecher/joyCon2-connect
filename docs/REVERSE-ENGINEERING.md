@@ -81,10 +81,34 @@ retenus comme vecteurs de test (`protocol/test-vectors/memory.json`) :
   (`0x0016`) précédées de 17 octets nuls. Nous utilisons le canal de commandes commun
   (`649d4ac9-…`, poignée `0x0014`), éprouvé sur macOS, Windows et Android.
 
-## 4. Points encore ouverts
+## 4. Premiers essais sur matériel (macOS, 26/11/2026)
+
+Une paire de Joy-Con 2 (séries `HBW71025179774` / `HCW71025153712`), macOS 27.3, Apple Silicon.
+Journal : `~/Library/Logs/JoyCon2Connect.log`.
+
+| Point | Résultat |
+|---|---|
+| Connexion après SYNC, association G + D | OK, ~1 s jusqu'à « prête » |
+| Réveil par un simple bouton après appairage `0x15` | OK pour les deux Joy-Con |
+| Lecture mémoire avec transport `0x01` sur le canal commun | **Répond** (switch2mac avait raison ; `0x00` reste en repli) |
+| Calibration d'usine des sticks | Lue : centres (2002, 2135) et (2167, 2029) |
+| Débit | **30–33 rapports/s** (intervalle de 30 ms), avec un comme avec deux Joy-Con |
+
+Tentatives pour réduire l'intervalle, sans effet mesurable (retirées du code) :
+
+- Les sélecteurs de CoreBluetooth, énumérés par le runtime Objective-C, contiennent des
+  méthodes privées `-[CBCentralManager setDesiredConnectionLatency:forPeripheral:]` et
+  `-[CBPeripheral setHighPriorityStream:duration:]`. Appelées avec la latence basse (0), elles
+  ne changent rien et `-[CBCentralManager handleConnectionParametersUpdated:]` (intercepté pour
+  journaliser) n'est jamais appelé : bluetoothd ignore la demande venant d'une app ordinaire, ou
+  la manette ne renégocie pas.
+- Écrire `85 00` sur le descripteur `679d5510-…` (« Set Report Rate ? », ce que fait la console)
+  est accepté mais ne change pas la cadence : la manette envoie un rapport par événement de
+  connexion.
+
+## 5. Points encore ouverts
 
 - Signe exact du lacet (yaw) pour le Joy-Con gauche et la Pro : repris de joycon2android
   (vérifié sur Joy-Con droit uniquement).
-- Lectures mémoire avec l'octet de transport `0x01` sur le canal commun : switch2mac dit
-  qu'elles marchent, joycon2android dit qu'il faut `0x00`. Les deux apps essaient `0x01` puis `0x00`.
-- Débit sur macOS limité par l'intervalle de connexion choisi par le système (~15 ms).
+- Pourquoi switch2mac obtient ~15 ms sur sa machine et nous 30 ms ici (version de macOS ?
+  puce Bluetooth ?).

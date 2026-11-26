@@ -86,8 +86,10 @@ on réessaie avec `0x00`, puis on retombe sur la calibration adaptative.
   (découverte de switch2mac). Les deux apps le font, c'est inoffensif.
 - **Windows** applique par défaut un intervalle de connexion de 60 ms (≈ 16 rapports/s). On
   demande `BluetoothLEPreferredConnectionParameters.ThroughputOptimized` (Windows 11).
-- **macOS** choisit lui-même l'intervalle (≈ 15 ms, ≈ 66 rapports/s) ; aucune API ne permet de
-  le réduire.
+- **macOS** choisit lui-même l'intervalle : **30 ms, soit ~33 rapports/s**, mesuré sur Joy-Con 2
+  (macOS 27.3, Apple Silicon, 26/11/2026), avec un ou deux Joy-Con. switch2mac rapporte ~66/s sur
+  sa machine. Ni l'API privée de latence ni le descripteur de cadence n'y changent rien
+  (voir REVERSE-ENGINEERING.md §4).
 
 ## Commandes
 

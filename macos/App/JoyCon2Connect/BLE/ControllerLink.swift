@@ -133,8 +133,12 @@ final class ControllerLink: NSObject, CBPeripheralDelegate {
             if let data, let info = DeviceInfo(bytes: data) {
                 self.info = info
                 if let m = info.model { self.model = m }
+                self.log?("série \(info.serialNumber), accent #\(info.highlightColor.hex)")
+            } else {
+                self.log?("bloc d'information illisible")
             }
             self.readCalibrations {
+                self.log?("calibration stick : \(self.stick1Calibration.map { "centre \($0.centerX),\($0.centerY)" } ?? "aucune (apprentissage)")")
                 self.configure()
             }
         }
@@ -180,7 +184,8 @@ final class ControllerLink: NSObject, CBPeripheralDelegate {
 
     /// Stores this Mac in the controller so a button press wakes it toward us.
     private func bondIfNeeded(_ done: @escaping () -> Void) {
-        guard advertisedPairingMode, let host = bondHostLE else { done(); return }
+        guard advertisedPairingMode else { done(); return }
+        guard let host = bondHostLE else { log?("adresse Bluetooth du Mac inconnue : pas de mémorisation"); done(); return }
         send(Switch2Command.pairSetAddress(hostLE: host)) { [weak self] r in
             guard let self, r != nil else { done(); return }
             self.send(Switch2Command.pairKey()) { _ in
@@ -200,7 +205,10 @@ final class ControllerLink: NSObject, CBPeripheralDelegate {
     private func readMemory(_ address: UInt32, length: UInt8, _ done: @escaping (Data?) -> Void) {
         func attempt(_ transport: UInt8, _ next: (() -> Void)?) {
             send(Switch2Command.memoryRead(address: address, length: length, transport: transport), timeout: 0.6) { r in
-                if let read = r?.memoryRead, read.address == address { done(read.bytes) }
+                if let read = r?.memoryRead, read.address == address {
+                    if address == Switch2Memory.deviceInfo { self.log?("lecture mémoire OK (transport \(transport))") }
+                    done(read.bytes)
+                }
                 else if let next { next() }
                 else { done(nil) }
             }
