@@ -125,3 +125,7 @@ Recherche protocolaire : [ndeadly/switch2_controller_research](https://github.co
 [TheFrano/joycon2cpp](https://github.com/TheFrano/joycon2cpp) (Windows),
 [atar-axis/xpadneo](https://github.com/atar-axis/xpadneo) (descripteur HID Xbox BLE),
 [ViGEm](https://github.com/nefarius/ViGEmBus). Méthode de rétro-ingénierie : [REA](https://github.com/morluto/rea).
+
+## Licence
+
+[MIT](LICENSE) © 2026 Olivier Recher.
