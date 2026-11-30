@@ -1,7 +1,7 @@
 # Protocole BLE des manettes Switch 2
 
-Référence de ce que JoyCon2 Connect envoie et reçoit. Les deux applications (macOS en Swift,
-Windows en C#) implémentent exactement ce document ; `tools/gen_test_vectors.py` en est
+Référence de ce que JoyCon2 Connect envoie et reçoit. Les applications (macOS en Swift,
+Windows et Linux en C#) implémentent exactement ce document ; `tools/gen_test_vectors.py` en est
 l'implémentation de référence et produit les vecteurs de test partagés
 (`protocol/test-vectors/*.json`).
 
@@ -90,6 +90,11 @@ on réessaie avec `0x00`, puis on retombe sur la calibration adaptative.
   (macOS 27.3, Apple Silicon, 26/11/2026), avec un ou deux Joy-Con. switch2mac rapporte ~66/s sur
   sa machine. Ni l'API privée de latence ni le descripteur de cadence n'y changent rien
   (voir REVERSE-ENGINEERING.md §4).
+- **Linux** (BlueZ) ouvre la connexion avec l'intervalle par défaut du noyau (30 à 50 ms), réglable
+  dans `/etc/bluetooth/main.conf` (`[LE]` `MinConnectionInterval` / `MaxConnectionInterval`, en
+  unités de 1,25 ms) ; le noyau accepte ensuite les paramètres que la manette demande. Les rapports
+  arrivent par le socket d'`AcquireNotify` (pas de message D-Bus par rapport). Pas encore mesuré
+  sur une manette Switch 2 : l'app journalise le débit 3 s après chaque connexion.
 
 ## Commandes
 
@@ -183,11 +188,11 @@ paquet à amplitude nulle.
 
 ## Sorties
 
-| Sortie | macOS | Windows |
-|---|---|---|
-| Manette virtuelle | CoreHID `HIDVirtualDevice` imitant une manette Xbox Series en BLE (`045E:0B13`) | ViGEmBus, manette Xbox 360 (XInput) |
-| Mouvement | Serveur DSU (cemuhook) UDP 26760 | idem |
-| Souris | Capteur optique du Joy-Con 2 → `CGEvent` | → `SendInput` |
+| Sortie | macOS | Windows | Linux |
+|---|---|---|---|
+| Manette virtuelle | CoreHID `HIDVirtualDevice` imitant une manette Xbox Series en BLE (`045E:0B13`) | ViGEmBus, manette Xbox 360 (XInput) | `uinput`, manette Xbox 360 (`045E:028E`, USB, version `0x0114` : identité et codes du pilote `xpad`) |
+| Mouvement | Serveur DSU (cemuhook) UDP 26760 | idem | idem |
+| Souris | Capteur optique du Joy-Con 2 → `CGEvent` | → `SendInput` | → souris `uinput` |
 
 Pourquoi une Xbox Series sur macOS : voir [REVERSE-ENGINEERING.md](REVERSE-ENGINEERING.md).
 
@@ -204,6 +209,25 @@ Pourquoi une Xbox Series sur macOS : voir [REVERSE-ENGINEERING.md](REVERSE-ENGIN
 
 Vibration : rapport de sortie `0x03` = `[actifs, LT, RT, fort, faible, durée, délai, répétitions]`,
 magnitudes 0–100, bits « actifs » : `01` moteur faible, `02` moteur fort.
+
+### Manette Xbox 360 `uinput` (Linux)
+
+Mêmes codes que le pilote `xpad` du noyau pour une vraie manette Xbox 360, donc reconnue par la
+base de correspondances de SDL (`030000005e0400008e02000014010000`), Steam et Proton/Wine.
+
+| evdev | Xbox |
+|---|---|
+| `BTN_A` `0x130`, `BTN_B` `0x131` | A, B |
+| `BTN_X` `0x133`, `BTN_Y` `0x134` | X, Y (codes `xpad`, pas `BTN_WEST`/`BTN_NORTH`) |
+| `BTN_TL`, `BTN_TR` | LB, RB |
+| `BTN_SELECT`, `BTN_START`, `BTN_MODE` | View, Menu, Xbox |
+| `BTN_THUMBL`, `BTN_THUMBR` | LS, RS |
+| `ABS_X`/`ABS_Y`, `ABS_RX`/`ABS_RY` | sticks, ±32767, Y vers le bas |
+| `ABS_Z`, `ABS_RZ` | LT, RT, 0–255 |
+| `ABS_HAT0X`, `ABS_HAT0Y` | croix, −1 / 0 / 1 |
+
+Vibration : effets `FF_RUMBLE` (jusqu'à 16) ; magnitude forte → moteur basse fréquence, faible →
+haute fréquence, maximum des effets en cours, renvoyé chaque seconde tant qu'un effet joue.
 
 ### Correspondance des boutons (positionnelle)
 

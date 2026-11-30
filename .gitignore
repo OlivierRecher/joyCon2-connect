@@ -15,6 +15,11 @@ windows/**/publish/
 *.user
 .vs/
 
+# Linux / .NET
+linux/**/bin/
+linux/**/obj/
+linux/**/publish/
+
 # Python
 __pycache__/
 *.pyc

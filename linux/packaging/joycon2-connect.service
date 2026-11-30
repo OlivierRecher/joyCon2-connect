@@ -1,0 +1,12 @@
+[Unit]
+Description=JoyCon2 Connect (manettes Switch 2 en Bluetooth)
+Documentation=https://github.com/OlivierRecher/joyCon2-connect
+After=dbus.socket
+
+[Service]
+ExecStart=%h/.local/bin/joycon2-connect run
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

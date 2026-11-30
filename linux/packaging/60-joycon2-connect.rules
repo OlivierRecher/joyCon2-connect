@@ -1,0 +1,3 @@
+# JoyCon2 Connect : accès à /dev/uinput pour l'utilisateur de la session active
+# (manette Xbox 360 virtuelle et souris du mode souris). Même règle que le paquet steam-devices.
+KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"
