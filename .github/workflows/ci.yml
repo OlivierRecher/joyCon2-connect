@@ -66,10 +66,31 @@ jobs:
           name: JoyCon2Connect-Windows
           path: windows/publish/JoyCon2Connect-Windows-x64.zip
 
+  linux:
+    name: Linux (C#)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Unit tests (JoyCon2.Core + Linux)
+        working-directory: linux
+        run: dotnet test JoyCon2Connect.Linux.slnx -c Release
+      - name: Package x64 and arm64 (self-contained, single file)
+        working-directory: linux
+        run: |
+          ./scripts/package.sh linux-x64
+          ./scripts/package.sh linux-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JoyCon2Connect-Linux
+          path: linux/publish/*.tar.gz
+
   release:
     name: GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [vectors, macos, windows]
+    needs: [vectors, macos, windows, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -78,5 +99,7 @@ jobs:
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.zip
+          files: |
+            dist/*.zip
+            dist/*.tar.gz
           generate_release_notes: true

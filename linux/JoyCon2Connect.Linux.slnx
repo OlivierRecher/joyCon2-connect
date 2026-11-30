@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/core/">
+    <Project Path="../windows/src/JoyCon2.Core/JoyCon2.Core.csproj" />
+    <Project Path="../windows/tests/JoyCon2.Core.Tests/JoyCon2.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/JoyCon2Connect.Linux/JoyCon2Connect.Linux.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/JoyCon2Connect.Linux.Tests/JoyCon2Connect.Linux.Tests.csproj" />
+  </Folder>
+</Solution>

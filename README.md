@@ -1,7 +1,7 @@
 # JoyCon2 Connect
 
 Utilisez vos **Joy-Con 2**, votre **Manette Pro 2** et la **manette GameCube NSO** de la Nintendo
-Switch 2 sur **Mac** et **PC Windows**, en Bluetooth, sans configuration : maintenez SYNC une fois,
+Switch 2 sur **Mac**, **PC Windows** et **Linux**, en Bluetooth, sans configuration : maintenez SYNC une fois,
 jouez. Ensuite, un simple appui sur un bouton reconnecte la manette.
 
 > Projet indépendant, non affilié à Nintendo, Microsoft ou Apple.
@@ -14,14 +14,15 @@ jouez. Ensuite, un simple appui sur un bouton reconnecte la manette.
   (comme sur la console) ; un Joy-Con seul se joue à l'horizontale. Séparer / associer en un clic.
 - **Vue par les jeux comme une manette Xbox** : XInput (Xbox 360) sur Windows via ViGEmBus ;
   manette Xbox Series Bluetooth sur macOS, reconnue nativement par le framework GameController,
-  SDL et Steam.
+  SDL et Steam ; manette Xbox 360 `uinput` sur Linux (identité du pilote `xpad` : SDL, Steam,
+  Proton/Wine).
 - **Vibrations** renvoyées des jeux vers les moteurs HD des manettes.
 - **Gyroscope pour les émulateurs** : serveur DSU (cemuhook) sur `127.0.0.1:26760` — Dolphin,
   Cemu, Ryujinx/Eden, Citra, PCSX2, Yuzu…
 - **Mode souris** du Joy-Con 2 (capteur optique), clics et défilement.
 - **Voyants joueur**, batterie, débit en Hz, test des boutons en direct, identification
   (vibration + voyants), lancement au démarrage, icône discrète (barre des menus / zone de
-  notification).
+  notification). Sous Linux : service en arrière-plan et commande `joycon2-connect`.
 - **Faible latence** : le chemin rapport BLE → manette virtuelle tourne sur un fil dédié, sans
   file d'attente (l'état le plus récent gagne) ; l'interface lit l'état à part, 25 fois par seconde.
 
@@ -46,6 +47,28 @@ jouez. Ensuite, un simple appui sur un bouton reconnecte la manette.
    `xattr -dr com.apple.quarantine "/Applications/JoyCon2 Connect.app"`).
 3. Autorisez le Bluetooth, puis maintenez **SYNC** sur la manette.
 
+### Linux (x64, arm64)
+
+1. Téléchargez `JoyCon2Connect-Linux-x64.tar.gz` (ou `-arm64`) dans les
+   [Releases](https://github.com/OlivierRecher/joyCon2-connect/releases), puis :
+   ```sh
+   tar xzf JoyCon2Connect-Linux-x64.tar.gz && ./joycon2-connect/install.sh
+   ```
+   Le script copie `joycon2-connect` dans `~/.local/bin`, installe un service systemd utilisateur
+   (lancé à chaque ouverture de session) et, si `/dev/uinput` n'est pas accessible, une règle udev
+   (il demande alors `sudo`). Binaire autonome : rien à installer côté .NET.
+2. Maintenez **SYNC** sur la manette.
+
+Il faut BlueZ 5.50 ou plus récent (toute distribution depuis 2019). Pas d'icône : l'app est un
+service, piloté par la commande `joycon2-connect` (voir [Utilisation](#utilisation)).
+`joycon2-connect doctor` vérifie Bluetooth, `uinput` et DSU, et donne la correction de chaque
+problème. Désinstallation : `./joycon2-connect/install.sh --uninstall`.
+
+**Veille sous Linux** : avant la mise en veille, l'app déconnecte proprement les manettes (elles
+s'endorment aussitôt) ; au réveil elle relance la recherche Bluetooth, et un appui sur un bouton
+reconnecte la manette au même joueur, sur la même manette virtuelle, pendant 2 minutes. Aucune
+déconnexion/reconnexion manuelle.
+
 **Important — manette virtuelle sur Mac.** Créer une manette système exige le droit Apple
 `com.apple.developer.hid.virtual.device`, réservé aux apps signées par un compte Apple Developer
 **payant**. Une version signée ainsi fonctionne avec tous les jeux. Une version non signée
@@ -62,6 +85,18 @@ et l'indique clairement. Détails : [docs/REVERSE-ENGINEERING.md](docs/REVERSE-E
 | Savoir quelle manette est laquelle | **Identifier** : elle vibre et ses voyants clignotent |
 | Le gyroscope dans Dolphin/Cemu/Ryujinx | Ajouter le serveur DSU `127.0.0.1`, port `26760` dans l'émulateur |
 | Utiliser un Joy-Con 2 comme souris | **Souris** sur la ligne du Joy-Con, puis le poser sur sa tranche |
+
+Sous Linux, les mêmes actions passent par la commande `joycon2-connect` :
+
+| Je veux… | Je tape… |
+|---|---|
+| Voir les manettes, la batterie, le débit | `joycon2-connect status` |
+| Identifier le joueur 1 | `joycon2-connect identify 1` |
+| Séparer la paire du joueur 1 / réassocier | `joycon2-connect split 1` / `joycon2-connect merge 1 2` |
+| Mode souris du Joy-Con gauche du joueur 1 | `joycon2-connect mouse 1g` |
+| Déconnecter une manette | `joycon2-connect disconnect 2` (ou `1d`, ou `all`) |
+| Changer un réglage | `joycon2-connect settings`, puis par ex. `joycon2-connect set nintendo-layout oui` |
+| Lire le journal | `joycon2-connect log` ou `journalctl --user -u joycon2-connect` |
 
 La disposition est **positionnelle** par défaut (le bouton du bas, B, envoie A — comme Steam).
 L'option « Disposition Nintendo » fait envoyer A au bouton A.
@@ -87,9 +122,13 @@ L'option « Disposition Nintendo » fait envoyer A au bouton A.
 | Latence sous Windows 10 | Limite du système (60 ms) ; passez à Windows 11 |
 | Débit sur Mac (~33/s) | macOS impose ici un intervalle Bluetooth de 30 ms ; l'app ne peut pas le réduire (voir docs/REVERSE-ENGINEERING.md) |
 | Stick décentré | Ne touchez pas le stick à la connexion ; sans calibration d'usine lisible, le centre est appris pendant la première demi-seconde immobile |
+| Linux : « manette virtuelle indisponible » | `joycon2-connect doctor` : il manque l'accès à `/dev/uinput` (règle udev, ou module `uinput` non chargé) |
+| Linux : la manette n'apparaît pas | `joycon2-connect doctor` (une manette appairée dans les réglages Bluetooth doit en être retirée) ; `JOYCON2_CONNECT_DEBUG=1 joycon2-connect run` journalise chaque annonce Bluetooth reçue |
+| Linux : manette Switch 1 (Joy-Con, Pro Controller) | Gérée par le pilote du noyau `hid-nintendo`, pas par cette app |
 
 Le **Journal** (réglages) détaille chaque étape de connexion ; sur Mac il est aussi écrit dans
-`~/Library/Logs/JoyCon2Connect.log`.
+`~/Library/Logs/JoyCon2Connect.log`, sous Linux dans le journal systemd
+(`journalctl --user -u joycon2-connect`).
 
 ## Compiler
 
@@ -104,10 +143,13 @@ TEAM_ID=ABCDE12345 ./scripts/build-app.sh   # équipe payante : active la manett
 # Windows — tests + exe (compile aussi depuis macOS/Linux)
 cd windows && dotnet test tests/JoyCon2.Core.Tests
 dotnet publish src/JoyCon2Connect -c Release -r win-x64 --self-contained -p:PublishSingleFile=true
+
+# Linux — tests (noyau C# + Linux) + archive autonome (linux-x64 ou linux-arm64)
+cd linux && dotnet test JoyCon2Connect.Linux.slnx && ./scripts/package.sh linux-x64
 ```
 
-La CI (GitHub Actions) vérifie les vecteurs, lance les deux suites de tests, construit l'app Mac et
-l'exe Windows, et publie une release pour chaque tag `v*`.
+La CI (GitHub Actions) vérifie les vecteurs, lance les suites de tests, construit l'app Mac, l'exe
+Windows et les archives Linux, et publie une release pour chaque tag `v*`.
 
 ## Documentation
 
@@ -115,6 +157,7 @@ l'exe Windows, et publie une release pour chaque tag `v*`.
 - [docs/REVERSE-ENGINEERING.md](docs/REVERSE-ENGINEERING.md) — ce qui a été établi par analyse de
   binaires et de captures (pilotes GameController de macOS, droits Apple, trafic réel).
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — organisation du code et chemin de latence.
+- [linux/README.md](linux/README.md) — détails de l'app Linux (BlueZ, uinput, veille, limites).
 
 ## Remerciements
 
